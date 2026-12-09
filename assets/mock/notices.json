@@ -1,0 +1,124 @@
+{
+  "notices": [
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+      "minutes_ago": 40,
+      "is_read": false
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "minutes_ago": 130,
+      "is_read": false
+    },
+    {
+      "id": "n_007",
+      "category": "exams",
+      "title_en": "Exam routine published",
+      "title_bn": "পরীক্ষার রুটিন প্রকাশিত",
+      "body_en": "The Term 1 exam routine is now on the notice board. Check your dates and rooms.",
+      "body_bn": "প্রথম সাময়িক পরীক্ষার রুটিন এখন নোটিশ বোর্ডে আছে। তারিখ ও কক্ষ দেখে নিন।",
+      "minutes_ago": 300,
+      "is_read": false
+    },
+    {
+      "id": "n_006",
+      "category": "classes",
+      "title_en": "New live class added",
+      "title_bn": "নতুন লাইভ ক্লাস যোগ হয়েছে",
+      "body_en": "A live Physics class has been added for Thursday at 7 PM.",
+      "body_bn": "বৃহস্পতিবার রাত ৭টায় পদার্থবিজ্ঞানের একটি লাইভ ক্লাস যোগ করা হয়েছে।",
+      "minutes_ago": 1500,
+      "is_read": false
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "minutes_ago": 1700,
+      "is_read": true
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+      "minutes_ago": 2000,
+      "is_read": true
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Fee reminder",
+      "title_bn": "ফি পরিশোধের অনুস্মারক",
+      "body_en": "Please pay this month's fee by the 15th to avoid a late charge.",
+      "body_bn": "বিলম্ব ফি এড়াতে অনুগ্রহ করে এই মাসের ফি ১৫ তারিখের মধ্যে পরিশোধ করুন।",
+      "minutes_ago": 4300,
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "minutes_ago": 5800,
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Model Test 1 results",
+      "title_bn": "মডেল টেস্ট ১-এর ফলাফল",
+      "body_en": "Results are out. Open the Results tab to see your score.",
+      "body_bn": "ফলাফল প্রকাশিত হয়েছে। আপনার নম্বর দেখতে ফলাফল ট্যাবে যান।",
+      "minutes_ago": 8700,
+      "is_read": false
+    },
+    {
+      "id": "n_010",
+      "category": "classes",
+      "title_en": "Assignment due Friday",
+      "title_bn": "শুক্রবারের মধ্যে অ্যাসাইনমেন্ট জমা দিন",
+      "body_en": "Submit your Chemistry assignment before Friday 6 PM.",
+      "body_bn": "শুক্রবার সন্ধ্যা ৬টার আগে রসায়নের অ্যাসাইনমেন্ট জমা দিন।",
+      "minutes_ago": 11500,
+      "is_read": false
+    },
+    {
+      "id": "n_011",
+      "category": "general",
+      "title_en": "Library hours changed",
+      "title_bn": "লাইব্রেরির সময়সূচি বদলেছে",
+      "body_en": "The library will now close at 8 PM on weekdays.",
+      "body_bn": "এখন থেকে কর্মদিবসে লাইব্রেরি রাত ৮টায় বন্ধ হবে।",
+      "minutes_ago": 20000,
+      "is_read": true
+    },
+    {
+      "id": "n_012",
+      "category": "exams",
+      "title_en": "Practical exam venue",
+      "title_bn": "প্র্যাক্টিক্যাল পরীক্ষার স্থান",
+      "body_en": "Practical exams will be held in Lab 2, Block B.",
+      "body_bn": "প্র্যাক্টিক্যাল পরীক্ষা ব্লক বি-এর ল্যাব ২-এ অনুষ্ঠিত হবে।",
+      "minutes_ago": 30000,
+      "is_read": true
+    }
+  ]
+}
