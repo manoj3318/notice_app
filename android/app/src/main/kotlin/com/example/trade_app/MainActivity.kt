@@ -1,4 +1,4 @@
-package com.example.notice_app
+package com.example.trade_app
 
 import io.flutter.embedding.android.FlutterActivity
 

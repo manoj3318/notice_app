@@ -1,134 +1,126 @@
-# Notice 101
+# Market Pulse
 
-A small notice board on a single screen. Students see notices, unread ones stand
-out, tapping a notice expands it in place and marks it read straight away, and a
-failed save rolls back kindly with a Retry snackbar.
+A Flutter take-home: a simulated realtime trading app for 10 NSE stocks, with:
 
-Stack: Flutter (Dart 3), flutter_riverpod + riverpod_annotation codegen,
-go_router, dio (mock adapter), freezed, easy_localization (English and Bangla),
-shared_preferences.
+- **Watchlists.** Create, rename and delete multiple lists. Add stocks with a picker, drag to reorder, and swipe to remove (with undo).
+- **Live market.** A mock exchange feed with a configurable tick rate. Each price flashes green on an uptick and red on a downtick.
+- **Buy/Sell ticket.** A market order with live LTP and live order value. Errors show inline, and the order fills at the LTP at the moment you submit.
+- **Holdings.** Live P&L for each row, sortable and re-sorted as prices move, with an aggregate summary at the top.
 
-## How to run
+Wallet, holdings, order history and watchlists all persist across restarts.
 
-This repo contains `lib/`, `assets/`, `test/` and config, but not the
-`android/` and `ios/` folders or generated code. Do these once:
+Flutter **3.38.9** (stable) · Dart 3.10 · one runtime dependency (`shared_preferences`).
+
+---
+
+## Run
 
 ```bash
-# 1. Create the platform folders around the existing code
-flutter create --platforms=android,ios --project-name notice_board .
-#    Check that lib/main.dart and pubspec.yaml are still ours (git diff), and
-#    delete test/widget_test.dart if flutter create added it.
-
-# 2. Dependencies and code generation (riverpod + freezed)
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
-
-# 3. Checks
-dart format .
-flutter analyze
-flutter test
-
-# 4. Run
 flutter run
 ```
 
-If `flutter pub get` cannot resolve the versions in `pubspec.yaml`, run
-`flutter pub upgrade --major-versions`.
+The Flutter version is pinned in `.fvmrc`, so `fvm use` picks it up if you use FVM.
 
-For iOS, add `en` and `bn` to `CFBundleLocalizations` in `ios/Runner/Info.plist`
-so the system knows the app supports Bangla.
+**Tick rate.** The default is 2 ticks/s per stock, which is 20 ticks/s overall. There are two ways to change it:
 
-## Seeing every state
+- **At runtime:** tap the **tune icon** on the Markets screen. It has a slider from 0.5 to 20 ticks/s per stock, a pause/resume switch, and a **Stress (10/s)** preset that gives 100 ticks/s overall.
+- **At launch:** run `flutter run --dart-define=TICKS_PER_SECOND_PER_STOCK=10`.
 
-Tap the three-dot menu, then **Debug switches** (debug builds only):
+**Tests**
 
-| To see | Do this |
-| --- | --- |
-| Loading (skeletons) | Open the app, or tap **Reload now**. The mock `GET /notices` answers after 5 seconds. |
-| Empty | Turn on **Return an empty list**, then **Reload now**. |
-| Error + Retry | Turn on **Fail the next load once**, then **Reload now**. Tap **Retry**: it succeeds, because the switch fires once. |
-| Save rollback | Turn on **Fail the next save once**, then tap an unread notice. It opens, turns read, then goes back to unread with a "Couldn't mark as read" snackbar. Tap **Retry** in the snackbar. |
-| "You're all caught up" | Mark everything read, then choose the **Unread** chip. |
+```bash
+flutter test
+```
 
-The brief says to turn off the internet to see the error state. The mock API
-never touches the network, so that does not do anything here; the debug switch
-replaces it. The mock returns a real 503/500 response, so the app exercises the
-same `DioException` path a real failure would.
+---
 
 ## Architecture
 
+The app uses clean architecture, organised **by feature**. Each feature has `domain`, `data` and `presentation` layers. Dependencies point inward:
+
+- `presentation` depends on `domain`.
+- `data` implements interfaces declared in `domain`.
+- `domain` has no Flutter widgets, no plugins and no JSON.
+
 ```
 lib/
-  core/            theme, spacing, router, l10n keys, debug switch
-  features/notices/
-    domain/        Notice, NoticeFailure, NoticeRepository (interface + provider)
-    data/          DTOs, Dio mock adapter, API, local read-state store, repository impl
-    presentation/  controllers (Riverpod), screen, widgets
+├── main.dart
+├── app/                      # composition root, theme, navigation, shell
+│   ├── di/                   # AppDependencies (wiring) + AppScope (InheritedWidget)
+│   ├── navigation/           # AppNavigator.openTicket(...)
+│   ├── theme/
+│   └── home_shell.dart       # bottom nav, IndexedStack
+├── core/
+│   ├── money/                # Money (int paise), Percent (basis points), rounding
+│   ├── storage/              # KeyValueStore port + SharedPreferences / in-memory adapters
+│   ├── config/feed_config.dart
+│   └── widgets/
+└── features/
+    ├── market/               # Feature 2: mock feed, QuoteHub, Markets screen
+    ├── watchlist/            # Feature 1
+    ├── trading/              # Feature 3: quantity parser, validator, PlaceMarketOrder use case, ticket UI
+    └── portfolio/            # Feature 4: Account (wallet + holdings + orders), valuation, Holdings UI
 ```
 
-- **Screens never import the data layer.** `domain/notice_repository.dart`
-  exposes `noticeRepositoryProvider`, which throws until it is overridden in
-  `main.dart` by `noticeDataOverrides(...)` in `data/`. `main.dart` is the one
-  composition root that knows about both sides. Tests override the same
-  provider with a fake.
-- **Mock API.** `MockNoticeAdapter` is a Dio `HttpClientAdapter` that implements
-  the four endpoints in the brief with the same JSON shapes. It keeps read flags
-  in memory. `GET` answers after 5 seconds; `POST` answers after 0.5 seconds.
-- **Relative times.** The sample data has a time of day with no date, but the UI
-  needs "2 h ago" and "Yesterday". The seed file stores `minutes_ago`, and the
-  mock turns that into an ISO `published_at` plus a `server_time` on every
-  request, so the demo data never goes stale.
-- **Optimistic read with rollback.** `NoticesController.markRead` flips the item
-  to read and lowers the badge at once, then calls the repository. On failure it
-  restores the item to unread, collapses it (as in the wireframe) and emits a
-  one-shot `SaveFailureEvent`; the screen shows a snackbar with Retry. No raw
-  error text is shown anywhere.
-- **Double tap protection.** A `savingIds` set ignores a second tap on an item
-  whose save is still in flight. `markingAll` does the same for Mark all read.
-- **Persistence.** After a successful save the repository stores the read ids in
-  `shared_preferences`. On every fetch it merges them in (`serverIsRead OR
-  locallyRead`), so read state survives a restart even though the mock server's
-  memory is reset.
-- **Unread is not colour alone.** Unread items have a bold title, a "New" text
-  badge with a dot, a thicker border and a tinted background. Read items use a
-  lighter weight and a muted colour. Screen readers hear "Unread" or "Read"
-  first, and the body text when the card is expanded.
-- **Unread filter and expanding.** Filtering is done on the client. If it were
-  done by the server, opening a notice in the Unread view would make it vanish
-  while you read it. Notices opened in the current view stay visible until you
-  change the filter or refresh.
-- **Theme.** All colours come from the `ColorScheme` (light and dark) built from
-  the suggested palette. Chip fill and "New" text use a darker teal
-  (`#0E7490`) because `#0891B2` is too light for small text on white. All
-  spacing comes from `AppSpacing`.
-- **Localisation.** No user-facing text is hard-coded. `LocaleKeys` is written
-  by hand, not generated. Numbers in relative times use the locale's digits.
+State management uses plain Flutter (`ChangeNotifier`, `ValueNotifier` and `InheritedWidget`), with no third-party framework. That keeps the realtime path explicit and easy to reason about.
 
-## What I cut
+### Realtime pipeline
 
-- Swipe to mark read/unread with undo, and the attachment chip. The sample data
-  has no link field, and a chip that does nothing is worse than none.
-- Widget and golden tests. The tests cover the repository, the mock adapter and
-  the controller (optimistic update, rollback, double tap).
-- Mark-as-unread: nothing in the UI needs it without swipe.
+```
+MockMarketFeed ──Stream<Quote>──▶ QuoteHub ──ValueNotifier<Quote> per symbol──▶ row cells
+  (data layer)                    (coalesces to 1 publish / frame)
+```
 
-## What I would do with more time
+- **One source of truth.** `MarketRepository`, backed by `MockMarketFeed`, is the only thing that produces prices. The ticket, watchlists, markets and holdings all read from it.
+- **One notifier per symbol, shared by the whole app.** Every widget that shows RELIANCE listens to the same `ValueNotifier`. Because of this:
+  - Two watchlists that contain the same stock always show identical prices.
+  - Rows bind **by symbol, not by index**, so reordering a list can never put one stock's tick on another stock's row.
+  - A removed row is disposed and its listener detached, so it stops receiving updates.
+- **Frame coalescing.** Ticks are buffered, and the latest tick per symbol wins. They are published once per frame through `SchedulerBinding.scheduleFrameCallback`. Even at 100+ ticks/s, each cell rebuilds at most once per frame.
+- **Minimal rebuilds.** Lists are built once. Only the small price subtree inside each row (`LiveQuoteBuilder`) rebuilds, and each row sits in a `RepaintBoundary` so a flash repaints only that row.
+- **Never stale.** The notifiers keep updating whether or not a screen is visible. When you come back to a tab or screen, it shows the current price straight away.
+- **Live sorting without full rebuilds.** `HoldingsViewController` recomputes the sort order on each batch of ticks, but notifies the list only when the order actually changes, for example when a row crosses from loss to gain. Ordinary ticks update only the numbers inside each row.
 
-- Widget tests for the three states and the snackbar Retry, and a golden test
-  per theme.
-- Let the server own the filter (`?filter=unread`, already supported by the mock)
-  and keep a pinned item through a refetch.
-- Retry with back-off for transient failures, and a "stale" banner on a failed
-  background refresh.
-- Swipe actions with undo, and attachment chips that open the link.
+### Money and decimals
 
-## AI usage log
+- All money is an `int` number of **paise** (`Money`). The app never uses `double` for prices, balances or P&L.
+- Order value is `ltp × qty`, which is integer multiplication and therefore exact.
+- A holding stores its exact **total cost**, not an average price, so repeated buys never accumulate rounding error. The average price is derived only for display, rounded half-up to the paisa.
+- On a partial sell, the remaining cost is pro-rated, so the average price stays the same. Realized P&L uses the exact cost that was removed.
+- Percentages are integer **basis points**.
+- The portfolio summary is computed from the same values as the individual rows, so the total always equals the sum of the rows exactly.
+- Mock prices stay on the NSE ₹0.05 tick grid.
 
-See [`docs/AI_PROMPTS.md`](docs/AI_PROMPTS.md).
+### Orders: correctness and edge cases
 
-## Known gaps
+- **Live validation.** The ticket re-validates on every tick. An "Insufficient balance" error can appear or disappear as the price moves.
+- **Validation at submit.** On submit, `PlaceMarketOrder` takes the price at that instant and validates again against it.
+- **No double-spending.** Calls are **serialized**, so two rapid submits cannot both spend the same balance. A test covers this.
+- **Quantity input.** Empty, non-numeric, negative, zero, fractional and oversized quantities are each rejected with their own message. `5.0` is accepted as 5.
+- **Atomic saves.** Wallet, holdings and order history are saved as **one record**. The record is written to disk before the in-memory state changes, so a failed write leaves nothing half-applied.
+- **Selling down to zero.** When a sell brings a holding to zero, the holding is removed.
+- **Corrupt storage.** If stored data can't be read, the app starts fresh instead of crashing.
+- **Unknown symbols.** Stored watchlist entries and holdings for symbols that no longer exist are dropped.
 
-- Screenshots and the 30-second screen recording are not in the repo; record
-  them from a device or emulator.
-- Generated files (`*.g.dart`, `*.freezed.dart`) are created by `build_runner`.
-  Run it, then commit them so the repo builds from a fresh clone.
+### Testing
+
+The tests in `test/` cover:
+
+- Money math, Indian number formatting and rounding.
+- The quantity parser.
+- Buy/sell flows, average price, realized P&L, balance and holdings checks, concurrent submits, restart and corrupt data.
+- `QuoteHub` coalescing, including that untouched symbols are not notified.
+- That the feed stays on the price grid, and tick-rate clamping.
+- Watchlist CRUD, reorder index rules and restoring after a restart.
+- Holdings re-sorting as rows cross from loss to gain, and that the summary equals the sum of the rows.
+
+---
+
+## Stocks
+
+The starting prices are the previous-close prices in `features/market/data/datasources/stock_catalog.dart`:
+
+RELIANCE ₹1,452.30 · TCS ₹3,215.75 · INFY ₹1,588.40 · HDFCBANK ₹1,001.85 · ICICIBANK ₹1,386.20 · SBIN ₹968.55 · ITC ₹405.10 · LT ₹3,998.65 · BHARTIARTL ₹2,087.45 · AXISBANK ₹1,264.90
+
+The starting wallet balance is **₹10,00,000.00**.

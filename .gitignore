@@ -1,16 +1,25 @@
 # Flutter / Dart
 .dart_tool/
-.packages
-.pub-cache/
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
 build/
 coverage/
-
-# IDEs
+*.iml
 .idea/
 .vscode/
-*.iml
-
-# OS
 .DS_Store
+.fvm/flutter_sdk
+# Android
+**/android/.gradle
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/key.properties
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.*
